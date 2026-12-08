@@ -1,0 +1,52 @@
+# Scans this repo with FOSSA on every pull request and on merges to main.
+# Setup: add a repository secret named FOSSA_API_KEY
+# (Settings -> Secrets and variables -> Actions).
+
+name: FOSSA analyze
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
+
+jobs:
+  fossa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # FOSSA needs the lockfile to see transitive dependencies.
+      # Best practice is to commit package-lock.json; this step only fills the gap if it's missing.
+      - name: Make sure a lockfile exists
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "No package-lock.json committed; generating one for this scan."
+            npm install --package-lock-only --ignore-scripts
+          fi
+
+      - name: Print the dependency tree (for comparison with FOSSA)
+        run: |
+          npm ci --ignore-scripts
+          npm ls --all --omit=dev || true
+
+      - name: Install FOSSA CLI
+        run: |
+          curl -H 'Cache-Control: no-cache' https://raw.githubusercontent.com/fossas/fossa-cli/master/install-latest.sh | bash
+
+      - name: fossa analyze
+        run: |
+          fossa analyze --branch "${{ github.head_ref || github.ref_name }}"
+
+      # Report-only: shows policy issues without failing the job.
+      - name: fossa test (report only)
+        continue-on-error: true
+        run: |
+          fossa test
