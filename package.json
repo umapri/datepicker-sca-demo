@@ -1,0 +1,22 @@
+{
+  "name": "datepicker-sca-demo",
+  "version": "1.0.0",
+  "description": "A one-page web app with a date picker, built to show direct vs. transitive dependencies in an SCA scan.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tree": "npm ls --all --omit=dev"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-datepicker": "^9.1.0",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}
